@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine 💘</title>
+  <style>
+    body {
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: Arial, sans-serif;
+    }
+
+    /* ===== ORIGINAL CARD ===== */
+    .card {
+      background: white;
+      padding: 60px 70px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+      position: relative;
+      min-width: 400px;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin-bottom: 40px;
+      color: #e63946;
+    }
+
+    .buttons {
+      position: relative;
+      height: 100px;
+    }
+
+    button {
+      font-size: 24px;
+      padding: 18px 50px;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #yes {
+      background: #e63946;
+      color: white;
+      margin-right: 30px;
+    }
+
+    #no {
+      background: #ccc;
+      color: #333;
+    }
+
+    .message {
+      font-size: 28px;
+      color: #e63946;
+      display: none;
+      margin-top: 30px;
+    }
+
+    /* ===== SLIDESHOW OVERLAY ===== */
+    #slideshow {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    #slideImage {
+      width: 80vw;
+      max-width: 700px;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      margin-bottom: 30px;
+    }
+
+    #nextSlideBtn {
+      font-size: 16px;
+      padding: 10px 25px;
+      border-radius: 30px;
+      background: #e63946;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDESHOW -->
+  <div id="slideshow">
+    <img id="slideImage" src="slide1.jpg">
+    <button id="nextSlideBtn" onclick="nextSlide()">Next ➡️</button>
+  </div>
+
+  <!-- ORIGINAL VALENTINE CARD -->
+  <div class="card" id="card">
+    <h1>Will you be my Valentine? 💖</h1>
+
+    <div class="buttons">
+      <button id="yes">Yes 💕</button>
+      <button id="no">No 💔</button>
+    </div>
+
+    <div class="message" id="yesMessage">
+      My heart knew it all along!!! 🥰❤️<br><br>
+      3 PM. Wear something cute… or don’t
+    </div>
+
+    <div class="message" id="noMessage">
+      You were really that disinterested? 💔
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    /* ===== SLIDESHOW ===== */
+    let currentSlide = 1;
+    const totalSlides = 4;
+
+    function nextSlide() {
+      currentSlide++;
+
+      if (currentSlide <= totalSlides) {
+        document.getElementById("slideImage").src =
+          "slide" + currentSlide + ".jpg";
+      } else {
+        document.getElementById("slideshow").style.display = "none";
+        initializeNoButton(); // Initialize movement ONLY after slideshow ends
+      }
+    }
+
+    /* ===== ORIGINAL BUTTON LOGIC (SAFE VERSION) ===== */
+
+    const noButton = document.getElementById("no");
+    const yesButton = document.getElementById("yes");
+    const card = document.getElementById("card");
+
+    let activated = false;
+    let cardRect;
+    let buttonRect;
+
+    function initializeNoButton() {
+      cardRect = card.getBoundingClientRect();
+      buttonRect = noButton.getBoundingClientRect();
+    }
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("slideshow").style.display === "none") {
+        initializeNoButton();
+      }
+    });
+
+    function moveNoButton() {
+      if (!activated) {
+        activated = true;
+        noButton.style.position = "absolute";
+      }
+
+      cardRect = card.getBoundingClientRect();
+      buttonRect = noButton.getBoundingClientRect();
+
+      const maxX = cardRect.width - buttonRect.width - 20;
+      const maxY = cardRect.height - buttonRect.height - 20;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noButton.style.left = x + "px";
+      noButton.style.top = y + "px";
+    }
+
+    noButton.addEventListener("mouseenter", moveNoButton);
+    noButton.addEventListener("touchstart", moveNoButton, { passive: false });
+
+    noButton.addEventListener("click", e => {
+      e.preventDefault();
+      noButton.style.display = "none";
+      yesButton.style.display = "none";
+      document.getElementById("noMessage").style.display = "block";
+    });
+
+    yesButton.addEventListener("click", () => {
+      document.getElementById("yesMessage").style.display = "block";
+      yesButton.style.display = "none";
+      noButton.style.display = "none";
+      launchConfetti();
+    });
+
+    function launchConfetti() {
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.6 },
+        shapes: ['circle'],
+        colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+      });
+    }
+  </script>
+
+</body>
+</html>
